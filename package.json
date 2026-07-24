@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "build:netlify": "copy /Y prisma\\schema.postgresql.prisma prisma\\schema.prisma && npx prisma generate && npx prisma db push && next build",
+    "build:netlify": "cp prisma/schema.postgresql.prisma prisma/schema.prisma && npx prisma generate && npx prisma db push && next build",
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",

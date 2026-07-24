@@ -1,9 +1,14 @@
+// Per desplegament a Netlify:
+// 1. Renombra aquest fitxer a schema.prisma (sobreescrivint l'existent)
+// 2. Actualitza DATABASE_URL al .env de Netlify
+// 3. Executa: npx prisma db push && npx prisma db seed
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -13,12 +18,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String?
-  access_token      String?
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String?
+  id_token          String? @db.Text
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)

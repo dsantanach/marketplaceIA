@@ -1,0 +1,105 @@
+// Per desplegament a Netlify:
+// 1. Renombra aquest fitxer a schema.prisma (sobreescrivint l'existent)
+// 2. Actualitza DATABASE_URL al .env de Netlify
+// 3. Executa: npx prisma db push && npx prisma db seed
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("user")
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Categoria {
+  id         String      @id @default(cuid())
+  nom        String      @unique
+  descripcio String?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  components Component[]
+}
+
+model CasUs {
+  id          String              @id @default(cuid())
+  nom         String
+  descripcio  String?
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  components  ComponentCasUs[]
+}
+
+model Component {
+  id              String           @id @default(cuid())
+  nom             String
+  descripcio      String
+  responsable     String?
+  organitzacio    String?
+  nivellMaduresa  String?
+  nivellENS       String?
+  cost            String?
+  documentacioUrl String?
+  accesUrl        String?
+  tags            String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  categoriaId     String
+  categoria       Categoria        @relation(fields: [categoriaId], references: [id])
+  casosUs         ComponentCasUs[]
+}
+
+model ComponentCasUs {
+  componentId String
+  casUsId     String
+  component   Component @relation(fields: [componentId], references: [id], onDelete: Cascade)
+  casUs       CasUs     @relation(fields: [casUsId], references: [id], onDelete: Cascade)
+
+  @@id([componentId, casUsId])
+}
